@@ -14,7 +14,7 @@ jobs:
       contents: write
       id-token: write
       packages: write
-    uses: vhco-pro/crossplane-release-workflow/.github/workflows/crossplane.yml@1d2a4f55e6f4881e96eef670df6920a4f436cb58 # review branch
+    uses: vhco-pro/crossplane-release-workflow/.github/workflows/crossplane.yml@6e59ff6646772bd08249dfa885ea7231aa9b92c6 # v0.1.0
     with:
       source: charts/crossplane-aws-upbound
       suite: tests

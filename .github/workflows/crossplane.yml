@@ -85,7 +85,7 @@ jobs:
 
       - name: Run Crossplane CI
         id: ci
-        uses: vhco-pro/crossplane-ci-action@e5baa9650c7aa34294915eb60d93c5e988d17900 # review branch
+        uses: vhco-pro/crossplane-ci-action@e5baa9650c7aa34294915eb60d93c5e988d17900 # v0.1.0
         with:
           source: ${{ inputs.source }}
           input-kind: ${{ inputs.input-kind }}
@@ -146,7 +146,7 @@ jobs:
           path: crossplane-bundle
 
       - name: Run Crossplane CD
-        uses: vhco-pro/crossplane-cd-action@b66000ca2708adda2bcfb450b639d8de59438e17 # review branch
+        uses: vhco-pro/crossplane-cd-action@b66000ca2708adda2bcfb450b639d8de59438e17 # v0.1.0
         with:
           source: ${{ inputs.source }}
           bundle: crossplane-bundle
