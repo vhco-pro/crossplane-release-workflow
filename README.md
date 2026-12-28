@@ -13,6 +13,20 @@ The [k8s-resources caller](examples/k8s-resources/workflow.yml) invokes the [reu
 
 [Editable draw.io diagram](docs/architecture/architecture.drawio) · [Source references](docs/architecture/brief.md)
 
+## Version and release
+
+On a branch, the caller completes Crossplane CI before calling `vhco-pro/version-workflow`.
+GitVersion pushes a stable `vX.Y.Z` tag from the default branch after CI passes.
+Set the `RELEASE_APP_CLIENT_ID` variable and `RELEASE_APP_PRIVATE_KEY` secret
+for a GitHub App with Contents write access to this repository. The App's tag
+push starts the release run. Without the App client ID, the version job
+calculates the version without tagging. The example disables prerelease tagging.
+
+CD takes its package version from that tag for every delivery format. For Helm,
+it also sets the chart version in the archive. `vhco-pro/gh-release-action`
+attaches the release files to the GitHub Release and generates release notes
+with git-cliff.
+
 ## Consumer inputs
 
 Choose a source directory. Detection recognizes a Helm chart, a local Kustomize overlay or plain Crossplane YAML. Kustomize supports local resources and patches inside the source tree. The CI action checks the rendered API definitions, validates requests in `examples/*/request.yaml` and runs Trivy. For pipeline input validation, include the Function definitions that supply their schemas.

@@ -1,10 +1,8 @@
 name: Crossplane AWS Upbound
 
 on:
-  pull_request:
-    paths:
-      - charts/crossplane-aws-upbound/**
   push:
+    branches: ['**']
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
   workflow_dispatch:
@@ -26,5 +24,18 @@ jobs:
       emulator: floci
       # For a private repository on GitHub Enterprise Cloud, set this to true explicitly.
       github-provenance: ${{ github.event.repository.visibility == 'public' }}
-      # Any tag requests a release; the called workflow rejects tags that are not stable vX.Y.Z.
-      release: ${{ github.ref_type == 'tag' }}
+      release: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+
+  version:
+    needs: crossplane
+    if: github.ref_type == 'branch'
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: vhco-pro/version-workflow/.github/workflows/version.yml@e144c992f527227f2b966ddb8393bdfeb44d23ce # v0.1.8
+    with:
+      dry-run: ${{ vars.RELEASE_APP_CLIENT_ID == '' }}
+      preview-label: ''
+      release-app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+    secrets:
+      release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
