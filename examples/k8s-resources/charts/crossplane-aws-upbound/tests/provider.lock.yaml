@@ -1,0 +1,17 @@
+base: https://raw.githubusercontent.com/crossplane-contrib/provider-upjet-aws/7191124769fce87a8aa4f2097676183a533f10dc/package/crds/
+files:
+  s3.aws.m.upbound.io_bucketlifecycleconfigurations.yaml: 6e547ea52315db86aa9f3146e6dec05336d3cb78bd46acef7041dc6996c05809
+  s3.aws.m.upbound.io_bucketloggings.yaml: 67dabe371ba4b308e92c50a8218b89a7888921ceeb8cfad5f71c3d8ac051f6e9
+  s3.aws.m.upbound.io_bucketownershipcontrols.yaml: 80b1591acbef8a8b1296834f63f4108c15e7da40a6777d69c6dad42bd5b7a272
+  s3.aws.m.upbound.io_bucketpolicies.yaml: 4a523fb08067edcf08b57c970dc597b346f47d6d4636dcd50a944a25b11edaee
+  s3.aws.m.upbound.io_bucketpublicaccessblocks.yaml: f3da2392dac29d6382d0ee331a05bfcf76e6e47caa74eec0fa3e6da787ba9300 # gitleaks:allow - verified public CRD SHA-256
+  s3.aws.m.upbound.io_buckets.yaml: 9e743db657648acc8ee6e8a82efecb3a46744d7f637b74831978c3a5ba816235
+  s3.aws.m.upbound.io_bucketserversideencryptionconfigurations.yaml: 7ebe97723726f92fb0220f85e74ba683a56b12052870445a2089604aae1b6ddb
+  s3.aws.m.upbound.io_bucketversionings.yaml: 4044f746ddc32cdd9dc3b510d19354275d26a149cdad5d06d26cb8175399ab93
+  cloudwatchlogs.aws.m.upbound.io_deliveries.yaml: 4725ba2d095870491d9380f37eabee1be7edd4e10a491206e064cd45bb3acf7d
+  cloudwatchlogs.aws.m.upbound.io_deliverysources.yaml: 0cb31db32e22f5c2f2a780654930a5e7c659e7664bd04df6c66817aa38a95180
+  sqs.aws.m.upbound.io_queues.yaml: ace2e4acd9317c41bb4349a769c3fc423cdebcca1b578b4a497ac174c57022a1
+  sqs.aws.m.upbound.io_queuepolicies.yaml: c7851c921fe274be203f53f3da40198bb0fbbd9dc9943e55fbed4cc5d3388970
+  sqs.aws.m.upbound.io_queueredriveallowpolicies.yaml: ddf9b81cff73f63878bd4ba97480161cda3829a0334327f1fef861b7cf2e9c39
+  sqs.aws.m.upbound.io_queueredrivepolicies.yaml: 675095f0ca684e91e76c7998f23cd401ed9b474b4f1a8d46b71c61360a1f0b7c
+  secretsmanager.aws.m.upbound.io_secrets.yaml: aaf153b4bd32fb5dc19bd437255c80fefbf67da269a85595547dc380a21f833e # gitleaks:allow - verified public CRD SHA-256

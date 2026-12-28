@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+git diff --check
+git diff --cached --check
+gitleaks dir --redact --no-banner .
+actionlint -config-file .github/actionlint.yaml .github/workflows/crossplane.yml examples/k8s-resources/workflow.yml
