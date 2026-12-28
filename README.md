@@ -4,8 +4,14 @@ The [k8s-resources caller](examples/k8s-resources/workflow.yml) invokes the [reu
 
 | Component | Purpose |
 | --- | --- |
-| [CI action](https://github.com/vhco-pro/crossplane-ci-action/blob/7b2fbb1b9feb3782c60dbf5b28a80a105b1f7b49/action.yml) | Validate sources, render examples, run optional scenarios, generate documentation and produce the bundle. |
-| [CD action](https://github.com/vhco-pro/crossplane-cd-action/blob/1d82c37e0b71fb626b61d47f8c93360fdf536d43/action.yml) | Package the bundle, verify registry content, sign by digest and attach release files. |
+| [CI action](https://github.com/vhco-pro/crossplane-ci-action/blob/a567a3d849c7573a1fcb4b1c36bf49ce5e9ebee8/action.yml) | Validate sources, render examples, run optional scenarios, generate documentation and produce the bundle. |
+| [CD action](https://github.com/vhco-pro/crossplane-cd-action/blob/8c529eeb46069b47bc3de514f35e7a4e91030f71/action.yml) | Package the bundle, verify registry content, sign by digest and attach release files. |
+
+## Architecture
+
+![The CI job uploads the checked bundle. On a stable tag the release job downloads that artifact by ID and calls CD.](docs/architecture/architecture.svg)
+
+[Editable draw.io diagram](docs/architecture/architecture.drawio) · [Source references](docs/architecture/brief.md)
 
 ## Consumer inputs
 
