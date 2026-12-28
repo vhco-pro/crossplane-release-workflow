@@ -5,7 +5,7 @@ The [k8s-resources caller](examples/k8s-resources/workflow.yml) invokes the [reu
 | Component | Purpose |
 | --- | --- |
 | [CI action](https://github.com/vhco-pro/crossplane-ci-action/blob/a567a3d849c7573a1fcb4b1c36bf49ce5e9ebee8/action.yml) | Validate sources, render examples, run optional scenarios, generate documentation and produce the bundle. |
-| [CD action](https://github.com/vhco-pro/crossplane-cd-action/blob/8c529eeb46069b47bc3de514f35e7a4e91030f71/action.yml) | Package the bundle, verify registry content, sign by digest and attach release files. |
+| [CD action](https://github.com/vhco-pro/crossplane-cd-action/blob/74a475cf0956c2c3efa8c7c93d0a3663b83fe32f/action.yml) | Package the bundle, verify registry content, sign by digest, optionally attest and attach release files. |
 
 ## Architecture
 
@@ -26,9 +26,10 @@ Choose a source directory. Detection recognizes a Helm chart, a local Kustomize 
 | `emulator` | Empty | `floci` for the queue scenario |
 | `repository` | GHCR | Full registry host and repository path |
 | `registry-username` | GitHub actor | Username for a custom registry |
+| `github-provenance` | False | Record GitHub build provenance for the package digest and release files |
 | `release` | False | Enable delivery for an exact stable tag |
 
-For a custom registry, pass the `registry-token` secret to the reusable workflow. Release jobs need permission to write packages and release assets and request an OIDC token. The check job requires read access to repository contents.
+For a custom registry, pass the `registry-token` secret to the reusable workflow. The calling job grants `attestations: write`, `contents: write`, `id-token: write` and `packages: write` as the upper bound. The workflow reduces the CI job to `contents: read`.
 
 ## Delivery formats
 
@@ -38,6 +39,8 @@ For a custom registry, pass the `registry-token` secret to the reusable workflow
 - `xpkg` builds a Crossplane Configuration from the checked manifests and a source `crossplane.yaml` that declares Function dependencies.
 
 The release action signs the registry digest and verifies the workflow identity before calling the GitHub Release action. The signature covers the package through the digest. The documentation archive and checksum list are separate attachments.
+
+The example enables GitHub build provenance for public callers. Private or internal callers need GitHub Enterprise Cloud to enable it. Consumers verify a downloaded file or an `oci://` digest reference with `gh attestation verify` and the calling repository. See the [CD verification instructions](https://github.com/vhco-pro/crossplane-cd-action/blob/74a475cf0956c2c3efa8c7c93d0a3663b83fe32f/README.md#verify-github-provenance).
 
 ## AWS test consumer
 

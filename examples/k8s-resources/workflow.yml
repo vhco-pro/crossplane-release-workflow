@@ -15,13 +15,16 @@ jobs:
   crossplane:
     # Upper bound for the called workflow; its CI job narrows this to contents: read.
     permissions:
+      attestations: write
       contents: write
       id-token: write
       packages: write
-    uses: vhco-pro/crossplane-release-workflow/.github/workflows/crossplane.yml@584ed6200bcef6cfea1873316fd3304367cb9375 # review branch
+    uses: vhco-pro/crossplane-release-workflow/.github/workflows/crossplane.yml@671c706d875183340224e55efa8e58c15a37025b # review branch
     with:
       source: charts/crossplane-aws-upbound
       suite: tests
       emulator: floci
+      # For a private repository on GitHub Enterprise Cloud, set this to true explicitly.
+      github-provenance: ${{ github.event.repository.visibility == 'public' }}
       # Any tag requests a release; the called workflow rejects tags that are not stable vX.Y.Z.
       release: ${{ github.ref_type == 'tag' }}
