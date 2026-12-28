@@ -4,7 +4,7 @@ The diagram shows the path through the review branch.
 
 | ID | Label | Parent ID | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| call | Calling repository | 1 | documented | `examples/k8s-resources/workflow.yml:21-27` |
+| call | Calling repository | 1 | documented | `examples/k8s-resources/release.yml` |
 | ci | CI job | 1 | documented | `.github/workflows/crossplane.yml:54-85` |
 | upload | Workflow artifact | 1 | documented | `.github/workflows/crossplane.yml:99-106` |
 | gate | Release job | 1 | documented | `.github/workflows/crossplane.yml:58-69,108-135` |

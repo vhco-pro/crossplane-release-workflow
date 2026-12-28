@@ -1,0 +1,23 @@
+name: Crossplane AWS Upbound release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  release:
+    permissions:
+      attestations: write
+      contents: write
+      id-token: write
+      packages: write
+    uses: vhco-pro/crossplane-release-workflow/.github/workflows/crossplane.yml@1d2a4f55e6f4881e96eef670df6920a4f436cb58 # review branch
+    with:
+      source: charts/crossplane-aws-upbound
+      suite: tests
+      emulator: floci
+      release: true
+      github-provenance: ${{ github.event.repository.visibility == 'public' }}

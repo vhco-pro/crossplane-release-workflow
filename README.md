@@ -1,6 +1,6 @@
 # Crossplane toolkit
 
-The [k8s-resources caller](examples/k8s-resources/workflow.yml) invokes the [reusable workflow](.github/workflows/crossplane.yml). The workflow checks the source, uploads the verified bundle, and passes its artifact ID to the release job on stable version tags.
+Use the [k8s-resources CI example](examples/k8s-resources/ci.yml) for branch checks and the [release example](examples/k8s-resources/release.yml) for stable tags. The [reusable workflow](.github/workflows/crossplane.yml) checks the source, uploads the verified bundle, and passes its artifact ID to the release job.
 
 | Component | Purpose |
 | --- | --- |
@@ -15,12 +15,17 @@ The [k8s-resources caller](examples/k8s-resources/workflow.yml) invokes the [reu
 
 ## Version and release
 
-On a branch, the caller completes Crossplane CI before calling `vhco-pro/version-workflow`.
-GitVersion pushes a stable `vX.Y.Z` tag from the default branch after CI passes.
-Set the `RELEASE_APP_CLIENT_ID` variable and `RELEASE_APP_PRIVATE_KEY` secret
-for a GitHub App with Contents write access to this repository. The App's tag
-push starts the release run. Without the App client ID, the version job
-calculates the version without tagging. The example disables prerelease tagging.
+Use the CI action on its own if you only need validation, tests and docs. To
+publish, push a stable `vX.Y.Z` tag by hand or with your existing release
+tooling. You can also dispatch the release workflow on an existing stable tag
+to retry it.
+
+For automatic tagging, the CI example has an optional `version` job that calls
+`vhco-pro/version-workflow` after the checks. Set the `RELEASE_APP_CLIENT_ID`
+variable and `RELEASE_APP_PRIVATE_KEY` secret for an App with Contents write
+access. GitVersion then tags the default branch and the App's tag push starts
+the release workflow. The job skips without the App client ID and disables
+prerelease tagging.
 
 CD takes its package version from that tag for every delivery format. For Helm,
 it also sets the chart version in the archive. `vhco-pro/gh-release-action`
