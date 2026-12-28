@@ -37,6 +37,11 @@ on:
         type: string
         required: false
         default: ''
+      github-provenance:
+        description: Record GitHub build provenance for the package and release files
+        type: boolean
+        required: false
+        default: false
       release:
         description: Publish and release after CI; requires a stable vX.Y.Z tag ref
         required: false
@@ -112,6 +117,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
+      attestations: write
       contents: write
       id-token: write
       packages: write
@@ -135,7 +141,7 @@ jobs:
           path: crossplane-bundle
 
       - name: Run Crossplane CD
-        uses: vhco-pro/crossplane-cd-action@8c529eeb46069b47bc3de514f35e7a4e91030f71 # review branch
+        uses: vhco-pro/crossplane-cd-action@74a475cf0956c2c3efa8c7c93d0a3663b83fe32f # review branch
         with:
           source: ${{ inputs.source }}
           bundle: crossplane-bundle
@@ -144,3 +150,4 @@ jobs:
           tag: ${{ github.ref_name }}
           registry-token: ${{ secrets.registry-token }}
           registry-username: ${{ inputs.registry-username }}
+          github-provenance: ${{ inputs.github-provenance }}
