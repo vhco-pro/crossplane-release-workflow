@@ -45,4 +45,4 @@ The example uses the existing chart's `verify.py`, `documentation.py` and `sqs_e
 
 ## Verification boundary
 
-The workflow pins both actions to their review commits. The calling repository needs access to all three private repositories. Local tests use a disposable OCI registry and temporary signing keys. Hosted verification covers GitHub's identity service, the target registry, the actual release files and a pinned caller. This branch is available for review. Run `./scripts/check` with actionlint 1.7.12 and Gitleaks 8.21.2.
+The workflow pins both actions to their review commits. The calling repository's Actions policy must allow these public dependencies. Local tests use a disposable OCI registry and temporary signing keys. Hosted verification covers GitHub's identity service, the target registry, the actual release files and a pinned caller. This branch is available for review. Run `./scripts/check` with actionlint 1.7.12 and Gitleaks 8.21.2.
