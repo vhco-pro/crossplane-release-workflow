@@ -4,7 +4,7 @@ The [k8s-resources caller](examples/k8s-resources/workflow.yml) invokes the [reu
 
 | Component | Purpose |
 | --- | --- |
-| [CI action](https://github.com/vhco-pro/crossplane-ci-action/blob/a567a3d849c7573a1fcb4b1c36bf49ce5e9ebee8/action.yml) | Validate sources, render examples, run optional scenarios, generate documentation and produce the bundle. |
+| [CI action](https://github.com/vhco-pro/crossplane-ci-action/blob/8ce819c837978fce3df8ef856a091441ce701ce6/action.yml) | Validate sources, render examples, run optional scenarios, generate documentation and produce the bundle. |
 | [CD action](https://github.com/vhco-pro/crossplane-cd-action/blob/b66000ca2708adda2bcfb450b639d8de59438e17/action.yml) | Package the bundle, verify registry content, sign by digest, optionally attest and attach release files. |
 
 ## Architecture
@@ -23,7 +23,8 @@ Choose a source directory. Detection recognizes a Helm chart, a local Kustomize 
 | `input-kind` | `auto` | `helm`, `kustomize` or `manifests` |
 | `format` | `auto` | Helm for a chart, OCI for other sources |
 | `suite` | Empty | Optional path relative to the source |
-| `emulator` | Empty | `floci` for the queue scenario |
+| `emulator` | Empty | `floci` for the AWS queue scenario or `floci-az`, `floci-gcp` or `floci-oci` for an `emulator.py` suite |
+| `bundle-name` | `crossplane-bundle` | Upload name. Give each chart a distinct name when calling the workflow in a matrix. |
 | `repository` | GHCR | Full registry host and repository path |
 | `registry-username` | GitHub actor | Username for a custom registry |
 | `github-provenance` | False | Record GitHub build provenance for the package digest and release files |
@@ -45,6 +46,8 @@ The example enables GitHub build provenance for public callers. Private or inter
 ## AWS test consumer
 
 The example uses the existing chart's `verify.py`, `documentation.py` and `sqs_emulator.py`. Add the [provider lock](examples/k8s-resources/charts/crossplane-aws-upbound/tests/provider.lock.yaml) and [suite requirements](examples/k8s-resources/charts/crossplane-aws-upbound/tests/requirements.txt) under the chart's `tests/` directory. CI starts Floci on loopback, runs the test and removes the container. The suite uses a disposable Python environment. The two action runners are Go programs.
+
+For an Azure, Google Cloud or Oracle Cloud suite, commit a provider schema lock, at least one example request, and an `emulator.py` test. Crossplane renders the requests and validates the managed resources before giving the test the rendered values and the loopback endpoint. See the [CI action contract](https://github.com/vhco-pro/crossplane-ci-action/tree/feat/crossplane-toolkit#inputs).
 
 ## Verification boundary
 

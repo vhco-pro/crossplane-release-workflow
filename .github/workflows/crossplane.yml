@@ -23,10 +23,15 @@ on:
         type: string
         default: ''
       emulator:
-        description: Optional local emulator for the suite
+        description: Optional Floci profile (floci, floci-az, floci-gcp or floci-oci)
         type: string
         required: false
         default: ''
+      bundle-name:
+        description: Uploaded CI bundle name. Set a distinct name per matrix entry.
+        type: string
+        required: false
+        default: crossplane-bundle
       repository:
         description: Target registry repository; empty infers ghcr.io, the owner and the source basename
         required: false
@@ -80,7 +85,7 @@ jobs:
 
       - name: Run Crossplane CI
         id: ci
-        uses: vhco-pro/crossplane-ci-action@a567a3d849c7573a1fcb4b1c36bf49ce5e9ebee8 # review branch
+        uses: vhco-pro/crossplane-ci-action@8ce819c837978fce3df8ef856a091441ce701ce6 # review branch
         with:
           source: ${{ inputs.source }}
           input-kind: ${{ inputs.input-kind }}
@@ -104,7 +109,7 @@ jobs:
         id: upload
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: crossplane-bundle
+          name: ${{ inputs.bundle-name }}
           path: ${{ steps.ci.outputs.bundle }}
           if-no-files-found: error
           include-hidden-files: true
