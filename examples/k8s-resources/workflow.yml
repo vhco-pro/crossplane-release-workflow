@@ -1,0 +1,27 @@
+name: Crossplane AWS Upbound
+
+on:
+  pull_request:
+    paths:
+      - charts/crossplane-aws-upbound/**
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  crossplane:
+    # Upper bound for the called workflow; its CI job narrows this to contents: read.
+    permissions:
+      contents: write
+      id-token: write
+      packages: write
+    uses: vhco-pro/crossplane-release-workflow/.github/workflows/crossplane.yml@6ab9a4bea33a080b5c3abd3a2528faac828ef886 # review branch
+    with:
+      source: charts/crossplane-aws-upbound
+      suite: tests
+      emulator: floci
+      # Any tag requests a release; the called workflow rejects tags that are not stable vX.Y.Z.
+      release: ${{ github.ref_type == 'tag' }}
