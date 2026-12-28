@@ -5,7 +5,7 @@ The [k8s-resources caller](examples/k8s-resources/workflow.yml) invokes the [reu
 | Component | Purpose |
 | --- | --- |
 | [CI action](https://github.com/vhco-pro/crossplane-ci-action/blob/a567a3d849c7573a1fcb4b1c36bf49ce5e9ebee8/action.yml) | Validate sources, render examples, run optional scenarios, generate documentation and produce the bundle. |
-| [CD action](https://github.com/vhco-pro/crossplane-cd-action/blob/74a475cf0956c2c3efa8c7c93d0a3663b83fe32f/action.yml) | Package the bundle, verify registry content, sign by digest, optionally attest and attach release files. |
+| [CD action](https://github.com/vhco-pro/crossplane-cd-action/blob/b66000ca2708adda2bcfb450b639d8de59438e17/action.yml) | Package the bundle, verify registry content, sign by digest, optionally attest and attach release files. |
 
 ## Architecture
 
@@ -40,7 +40,7 @@ For a custom registry, pass the `registry-token` secret to the reusable workflow
 
 The release action signs the registry digest and verifies the workflow identity before calling the GitHub Release action. The signature covers the package through the digest. The documentation archive and checksum list are separate attachments.
 
-The example enables GitHub build provenance for public callers. Private or internal callers need GitHub Enterprise Cloud to enable it. Consumers verify a downloaded file or an `oci://` digest reference with `gh attestation verify` and the calling repository. See the [CD verification instructions](https://github.com/vhco-pro/crossplane-cd-action/blob/74a475cf0956c2c3efa8c7c93d0a3663b83fe32f/README.md#verify-github-provenance).
+The example enables GitHub build provenance for public callers. Private or internal callers need GitHub Enterprise Cloud to enable it. Consumers verify a downloaded file or an `oci://` digest reference with `gh attestation verify` and the calling repository. See the [CD verification instructions](https://github.com/vhco-pro/crossplane-cd-action/blob/b66000ca2708adda2bcfb450b639d8de59438e17/README.md#verify-github-provenance).
 
 ## AWS test consumer
 
