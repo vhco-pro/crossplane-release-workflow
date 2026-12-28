@@ -141,7 +141,7 @@ jobs:
           path: crossplane-bundle
 
       - name: Run Crossplane CD
-        uses: vhco-pro/crossplane-cd-action@74a475cf0956c2c3efa8c7c93d0a3663b83fe32f # review branch
+        uses: vhco-pro/crossplane-cd-action@b66000ca2708adda2bcfb450b639d8de59438e17 # review branch
         with:
           source: ${{ inputs.source }}
           bundle: crossplane-bundle
