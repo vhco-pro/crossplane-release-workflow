@@ -18,7 +18,7 @@ on:
         type: string
         default: auto
       suite:
-        description: Optional Python test suite directory, relative to the source
+        description: Optional Go test module, relative to the source
         required: false
         type: string
         default: ''
@@ -85,7 +85,7 @@ jobs:
 
       - name: Run Crossplane CI
         id: ci
-        uses: vhco-pro/crossplane-ci-action@8ce819c837978fce3df8ef856a091441ce701ce6 # review branch
+        uses: vhco-pro/crossplane-ci-action@e5baa9650c7aa34294915eb60d93c5e988d17900 # review branch
         with:
           source: ${{ inputs.source }}
           input-kind: ${{ inputs.input-kind }}
