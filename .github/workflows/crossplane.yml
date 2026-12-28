@@ -1,0 +1,158 @@
+name: Crossplane
+
+on:
+  workflow_call:
+    inputs:
+      source:
+        description: Path to the chart or package source, relative to the repository root
+        required: true
+        type: string
+      input-kind:
+        description: Source kind; auto detects it from the source contents
+        required: false
+        type: string
+        default: auto
+      format:
+        description: Package format (auto, helm, oci, raw or xpkg). Auto selects helm for charts and oci otherwise.
+        required: false
+        type: string
+        default: auto
+      suite:
+        description: Optional Go test module, relative to the source
+        required: false
+        type: string
+        default: ''
+      emulator:
+        description: Optional Floci profile (floci, floci-az, floci-gcp or floci-oci)
+        type: string
+        required: false
+        default: ''
+      bundle-name:
+        description: Uploaded CI bundle name. Set a distinct name per matrix entry.
+        type: string
+        required: false
+        default: crossplane-bundle
+      repository:
+        description: Target registry repository; empty infers ghcr.io, the owner and the source basename
+        required: false
+        type: string
+        default: ''
+      registry-username:
+        description: Login name for a custom registry
+        type: string
+        required: false
+        default: ''
+      github-provenance:
+        description: Record GitHub build provenance for the package and release files
+        type: boolean
+        required: false
+        default: false
+      release:
+        description: Publish and release after CI; requires a stable vX.Y.Z tag ref
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      registry-token:
+        description: Registry token, only needed for registries other than GHCR
+        required: false
+
+permissions: {}
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      format: ${{ steps.format.outputs.format }}
+    steps:
+      - name: Require a stable vX.Y.Z tag
+        if: ${{ inputs.release }}
+        shell: bash
+        env:
+          REF: ${{ github.ref }}
+        run: '[[ "$REF" =~ ^refs/tags/v(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$ ]]'
+
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Run Crossplane CI
+        id: ci
+        uses: vhco-pro/crossplane-ci-action@e5baa9650c7aa34294915eb60d93c5e988d17900 # review branch
+        with:
+          source: ${{ inputs.source }}
+          input-kind: ${{ inputs.input-kind }}
+          suite: ${{ inputs.suite }}
+          emulator: ${{ inputs.emulator }}
+
+      - name: Select package format
+        id: format
+        shell: bash
+        env:
+          FORMAT: ${{ inputs.format }}
+          KIND: ${{ steps.ci.outputs.kind }}
+        run: |
+          case "$FORMAT:$KIND" in
+            auto:helm) FORMAT=helm ;;
+            auto:*) FORMAT=oci ;;
+          esac
+          echo "format=$FORMAT" >> "$GITHUB_OUTPUT"
+
+      - name: Upload bundle
+        id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ${{ inputs.bundle-name }}
+          path: ${{ steps.ci.outputs.bundle }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+
+  release:
+    name: Release
+    needs: ci
+    if: ${{ inputs.release }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      attestations: write
+      contents: write
+      id-token: write
+      packages: write
+    concurrency:
+      group: crossplane-release-${{ github.repository }}-${{ inputs.source }}
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - name: Check out source with full tag history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Download the bundle validated by CI
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          artifact-ids: ${{ needs.ci.outputs.artifact-id }}
+          path: crossplane-bundle
+
+      - name: Run Crossplane CD
+        uses: vhco-pro/crossplane-cd-action@b66000ca2708adda2bcfb450b639d8de59438e17 # review branch
+        with:
+          source: ${{ inputs.source }}
+          bundle: crossplane-bundle
+          format: ${{ needs.ci.outputs.format }}
+          repository: ${{ inputs.repository }}
+          tag: ${{ github.ref_name }}
+          registry-token: ${{ secrets.registry-token }}
+          registry-username: ${{ inputs.registry-username }}
+          github-provenance: ${{ inputs.github-provenance }}
